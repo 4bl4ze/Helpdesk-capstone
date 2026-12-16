@@ -83,9 +83,11 @@ export function AssetList() {
                 <td className="ds-nowrap"><Warranty end={a.warrantyEnd} /></td>
                 <td><span className="ds-chip">{a.status}</span></td>
                 {canEdit && (
-                  <td>
+                  <td className="ds-nowrap">
                     <Link className="ds-btn ds-btn--ghost ds-btn--sm" to={`/assets/${a.tag}/edit`}
                       aria-label={`Edit ${a.tag}`}>Edit</Link>
+                    <Link className="ds-btn ds-btn--ghost ds-btn--sm" to={`/labels?tag=${a.tag}`}
+                      aria-label={`Label for ${a.tag}`}>Label</Link>
                   </td>
                 )}
               </tr>
