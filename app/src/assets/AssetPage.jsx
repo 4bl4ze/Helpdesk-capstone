@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../offline/db.js'
 import { canEditAssets, useCurrentUser } from '../mocks/mockAuth.js'
+import { PendingMark } from '../offline/PendingMark.jsx'
+import { statusWithPending } from '../offline/ticketActions.js'
 import { Warranty } from './AssetList.jsx'
 
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -101,10 +103,12 @@ function Fault({ ticket }) {
   const steps = data?.updates.filter((u) => u.type !== 'created') ?? []
 
   return (
-    <article className="ds-card">
+    <article className={ticket._pending ? 'ds-card ds-ticket ds-ticket--pending' : 'ds-card'}>
       <div className="ds-row ds-row--between">
-        <b>{ticket.reference}</b>
-        <span className="ds-chip">{ticket.status}</span>
+        <b>{ticket.reference ?? 'Not sent yet'}</b>
+        {ticket._pending
+          ? <PendingMark row={ticket} />
+          : <span className="ds-chip">{statusWithPending(ticket, data?.updates ?? [])}</span>}
       </div>
       <p>{ticket.description}</p>
       <p className="ds-timestamp">Reported {day(ticket.createdAt)}</p>
@@ -117,6 +121,7 @@ function Fault({ ticket }) {
               <div className="ds-timestamp">
                 {day(u.deviceTime)} · {data.users.find((p) => p.id === u.authorId)?.name ?? 'Unknown'}
               </div>
+              <PendingMark row={u} />
             </li>
           ))}
         </ol>

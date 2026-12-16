@@ -1,9 +1,11 @@
 // Mock API rules for Assets, QR & offline.
-// Step 3 (here now): asset register, duplicate serials, kept old values.
-// Step 6 (later): repeat detection, server receipt time, lifecycle checks.
+// Assets: register, duplicate serials, kept old values.
+// Tickets: repeat detection, server receipt time, lifecycle checks.
 import { randomUUID } from 'node:crypto'
 import express from 'express'
 import { checkAsset, cleanAsset, nextTag } from '../src/assets/assetRules.js'
+import { canMove } from '../src/mocks/lifecycle.js'
+import { checkTicket, cleanTicket, moveProblem } from '../src/offline/ticketRules.js'
 
 const EDITOR_ROLES = ['assetOfficer', 'manager'] // same as canEditAssets in mockAuth.js
 
@@ -93,6 +95,120 @@ export function offlineRules(router) {
   rules.all(['/assetHistory', '/assetHistory/:id'], (req, res) => {
     res.status(405).json({ message: 'Asset history cannot be changed.' })
   })
+
+  // --- Tickets written offline (FR-OFF-01) ---------------------------------
+
+  function signedIn(req, res, next) {
+    req.user = db.get('users').find({ id: req.get('X-User-Id') ?? '' }).value()
+    if (!req.user) return res.status(401).json({ message: 'Sign in first.' })
+    next()
+  }
+
+  // The website makes the id. If that id is already here, this is the same
+  // change sent twice: answer with the saved row and save nothing.
+  function answeredBefore(req, res, table, owner) {
+    const { id } = req.body
+    if (typeof id !== 'string' || !id) {
+      res.status(422).json({ message: 'The change has no id.' })
+      return true
+    }
+    const saved = db.get(table).find({ id }).value()
+    if (!saved) return false
+    if (saved[owner] === req.user.id) res.json(saved)
+    else res.status(409).json({ message: 'This id is already used.' })
+    return true
+  }
+
+  // Two times are kept: when the person did it (their device's clock) and when
+  // it reached the server.
+  function times(req) {
+    const now = new Date().toISOString()
+    const told = new Date(req.body.deviceTime ?? '')
+    return { deviceTime: Number.isNaN(told.getTime()) ? now : told.toISOString(), receivedAt: now }
+  }
+
+  rules.post('/tickets', signedIn, (req, res) => {
+    if (answeredBefore(req, res, 'tickets', 'requesterId')) return
+    const values = cleanTicket(req.body)
+    const fieldErrors = checkTicket(values)
+    const missing = (table, id) => id && !db.get(table).find({ id }).value()
+    if (missing('categories', values.categoryId)) fieldErrors.categoryId = 'This category does not exist.'
+    if (missing('locations', values.locationId)) fieldErrors.locationId = 'This location does not exist.'
+    if (missing('assets', values.assetId)) fieldErrors.assetId = 'This device is not in the register.'
+    if (Object.keys(fieldErrors).length) {
+      return res.status(422).json({ message: 'The ticket was not accepted.', fieldErrors })
+    }
+
+    const when = times(req)
+    const numbers = db.get('tickets').value().map((t) => Number(/^DT-(\d+)$/.exec(t.reference)?.[1] ?? 0))
+    const ticket = {
+      id: req.body.id,
+      reference: `DT-${String(Math.max(0, ...numbers) + 1).padStart(4, '0')}`,
+      requesterId: req.user.id,
+      ...values,
+      status: 'New',
+      assigneeId: null, // the assignment rules fill this in
+      createdAt: when.deviceTime,
+      ...when,
+    }
+    db.get('tickets').push(ticket).value()
+    db.get('ticketUpdates').push({
+      id: randomUUID(), ticketId: ticket.id, authorId: req.user.id, type: 'created',
+      note: 'Ticket created', oldStatus: null, newStatus: 'New', ...when,
+    }).value()
+    db.write()
+    res.status(201).json(ticket)
+  })
+
+  // A comment or a status change. The status is checked against the ticket as
+  // it is now, because it may have moved on while the person was offline.
+  rules.post('/ticketUpdates', signedIn, (req, res) => {
+    if (answeredBefore(req, res, 'ticketUpdates', 'authorId')) return
+    const { id, ticketId, type, newStatus } = req.body
+    const note = String(req.body.note ?? '').trim()
+    const row = db.get('tickets').find({ id: ticketId ?? '' })
+    const ticket = row.value()
+    if (!ticket) return res.status(404).json({ message: 'This ticket is not on the server.' })
+    if (req.user.role === 'requester' && ticket.requesterId !== req.user.id) {
+      return res.status(403).json({ message: 'You can only update your own tickets.' })
+    }
+    if (type === 'status') {
+      const problem = moveProblem(req.user, ticket.status, newStatus)
+      if (problem) return res.status(409).json({ message: problem })
+    } else if (type !== 'comment' || !note) {
+      return res.status(422).json({ message: 'An update needs a comment or a new status.' })
+    }
+
+    const update = {
+      id, ticketId, authorId: req.user.id, type, note,
+      oldStatus: type === 'status' ? ticket.status : null,
+      newStatus: type === 'status' ? newStatus : null,
+      ...times(req),
+    }
+    if (type === 'status') row.assign({ status: newStatus }).value()
+    db.get('ticketUpdates').push(update).value()
+    db.write()
+    res.status(201).json(update)
+  })
+
+  // Direct edits (assigning, priority...) still work, but cannot skip a step.
+  function checkMove(req, res, next) {
+    const ticket = db.get('tickets').find({ id: req.params.id }).value()
+    const { status } = req.body
+    if (ticket && status !== undefined && status !== ticket.status && !canMove(ticket.status, status)) {
+      return res.status(409).json({ message: `A ticket that is ${ticket.status} cannot be changed to ${status}.` })
+    }
+    next()
+  }
+  rules.patch('/tickets/:id', checkMove)
+  rules.put('/tickets/:id', checkMove)
+
+  // Ticket history is the audit trail: add to it, never change it.
+  for (const method of ['put', 'patch', 'delete']) {
+    rules[method]('/ticketUpdates/:id', (req, res) => {
+      res.status(405).json({ message: 'Ticket history cannot be changed.' })
+    })
+  }
 
   return rules
 }
