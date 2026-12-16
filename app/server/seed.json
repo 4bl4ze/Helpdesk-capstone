@@ -1,41 +1,294 @@
 {
   "users": [
-    { "id": "u1", "name": "Ama Mensah", "email": "ama@campus.test", "phone": "+233200000001", "role": "requester", "department": "Computer Science" },
-    { "id": "u2", "name": "Kofi Boateng", "email": "kofi@campus.test", "phone": "+233200000002", "role": "technician", "department": "IT Services" },
-    { "id": "u3", "name": "Efua Owusu", "email": "efua@campus.test", "phone": "+233200000003", "role": "manager", "department": "IT Services" },
-    { "id": "u4", "name": "Yaw Asante", "email": "yaw@campus.test", "phone": "+233200000004", "role": "assetOfficer", "department": "IT Services" }
+    {
+      "id": "u1",
+      "name": "Ama Mensah",
+      "email": "ama@campus.test",
+      "phone": "+233200000001",
+      "role": "requester",
+      "department": "Computer Science"
+    },
+    {
+      "id": "u2",
+      "name": "Kofi Boateng",
+      "email": "kofi@campus.test",
+      "phone": "+233200000002",
+      "role": "technician",
+      "department": "IT Services"
+    },
+    {
+      "id": "u3",
+      "name": "Efua Owusu",
+      "email": "efua@campus.test",
+      "phone": "+233200000003",
+      "role": "manager",
+      "department": "IT Services"
+    },
+    {
+      "id": "u4",
+      "name": "Yaw Asante",
+      "email": "yaw@campus.test",
+      "phone": "+233200000004",
+      "role": "assetOfficer",
+      "department": "IT Services"
+    },
+    {
+      "id": "u5",
+      "name": "Kwame Darko",
+      "email": "kwame@campus.test",
+      "phone": "+233200000005",
+      "role": "requester",
+      "department": "Exam Office"
+    }
   ],
   "locations": [
-    { "id": "loc1", "name": "Lecture Hall 1", "building": "Science Block", "floor": "Ground", "room": "LH1", "zone": "North" },
-    { "id": "loc2", "name": "Computer Lab 2", "building": "Science Block", "floor": "First", "room": "CL2", "zone": "North" },
-    { "id": "loc3", "name": "Exam Office", "building": "Admin Block", "floor": "Ground", "room": "A04", "zone": "South" },
-    { "id": "loc4", "name": "Library Desk", "building": "Library", "floor": "Ground", "room": "L01", "zone": "South" }
+    {
+      "id": "loc1",
+      "name": "Lecture Hall 1",
+      "building": "Science Block",
+      "floor": "Ground",
+      "room": "LH1",
+      "zone": "North"
+    },
+    {
+      "id": "loc2",
+      "name": "Computer Lab 2",
+      "building": "Science Block",
+      "floor": "First",
+      "room": "CL2",
+      "zone": "North"
+    },
+    {
+      "id": "loc3",
+      "name": "Exam Office",
+      "building": "Admin Block",
+      "floor": "Ground",
+      "room": "A04",
+      "zone": "South"
+    },
+    {
+      "id": "loc4",
+      "name": "Library Desk",
+      "building": "Library",
+      "floor": "Ground",
+      "room": "L01",
+      "zone": "South"
+    }
   ],
   "categories": [
-    { "id": "cat1", "name": "Network", "defaultPriority": "High", "requiredSkill": "network" },
-    { "id": "cat2", "name": "Printer", "defaultPriority": "Medium", "requiredSkill": "hardware" },
-    { "id": "cat3", "name": "Projector", "defaultPriority": "High", "requiredSkill": "av" },
-    { "id": "cat4", "name": "Software", "defaultPriority": "Medium", "requiredSkill": "software" },
-    { "id": "cat5", "name": "Account", "defaultPriority": "Low", "requiredSkill": "accounts" }
+    {
+      "id": "cat1",
+      "name": "Network",
+      "defaultPriority": "High",
+      "requiredSkill": "network"
+    },
+    {
+      "id": "cat2",
+      "name": "Printer",
+      "defaultPriority": "Medium",
+      "requiredSkill": "hardware"
+    },
+    {
+      "id": "cat3",
+      "name": "Projector",
+      "defaultPriority": "High",
+      "requiredSkill": "av"
+    },
+    {
+      "id": "cat4",
+      "name": "Software",
+      "defaultPriority": "Medium",
+      "requiredSkill": "software"
+    },
+    {
+      "id": "cat5",
+      "name": "Account",
+      "defaultPriority": "Low",
+      "requiredSkill": "accounts"
+    }
   ],
   "assets": [
-    { "id": "a1", "tag": "AST-0001", "type": "Projector", "model": "Epson EB-X49", "serial": "EP-883102", "locationId": "loc1", "custodian": "Dr. K. Adjei", "warrantyEnd": "2027-03-31", "status": "Active", "createdAt": "2025-09-01T09:00:00.000Z", "updatedAt": "2025-09-01T09:00:00.000Z" },
-    { "id": "a2", "tag": "AST-0002", "type": "Laptop", "model": "Dell Latitude 5520", "serial": "DL-994821", "locationId": "loc2", "custodian": "Ama Mensah", "warrantyEnd": "2026-12-31", "status": "Active", "createdAt": "2025-09-01T09:05:00.000Z", "updatedAt": "2025-09-01T09:05:00.000Z" },
-    { "id": "a3", "tag": "AST-0003", "type": "Printer", "model": "HP LaserJet M404", "serial": "HP-332910", "locationId": "loc3", "custodian": "Exam Office", "warrantyEnd": "2026-06-30", "status": "Faulty", "createdAt": "2025-09-02T10:00:00.000Z", "updatedAt": "2026-11-20T08:00:00.000Z" },
-    { "id": "a4", "tag": "AST-0004", "type": "Desktop", "model": "HP ProDesk 600", "serial": "HP-118274", "locationId": "loc2", "custodian": "Computer Lab 2", "warrantyEnd": "2028-01-15", "status": "Active", "createdAt": "2025-09-02T10:10:00.000Z", "updatedAt": "2025-09-02T10:10:00.000Z" },
-    { "id": "a5", "tag": "AST-0005", "type": "Router", "model": "Cisco RV340", "serial": "CS-554192", "locationId": "loc4", "custodian": "IT Services", "warrantyEnd": "2027-08-01", "status": "Maintenance", "createdAt": "2025-09-03T11:00:00.000Z", "updatedAt": "2026-12-10T12:00:00.000Z" },
-    { "id": "a6", "tag": "AST-0006", "type": "Projector", "model": "Epson EB-X49", "serial": "EP-883177", "locationId": "loc3", "custodian": "Exam Office", "warrantyEnd": "2027-03-31", "status": "Active", "createdAt": "2025-09-03T11:30:00.000Z", "updatedAt": "2025-09-03T11:30:00.000Z" }
+    {
+      "id": "a1",
+      "tag": "AST-0001",
+      "type": "Projector",
+      "model": "Epson EB-X49",
+      "serial": "EP-883102",
+      "locationId": "loc1",
+      "custodian": "Dr. K. Adjei",
+      "warrantyEnd": "2027-03-31",
+      "status": "Active",
+      "createdAt": "2025-09-01T09:00:00.000Z",
+      "updatedAt": "2025-09-01T09:00:00.000Z"
+    },
+    {
+      "id": "a2",
+      "tag": "AST-0002",
+      "type": "Laptop",
+      "model": "Dell Latitude 5520",
+      "serial": "DL-994821",
+      "locationId": "loc2",
+      "custodian": "Ama Mensah",
+      "warrantyEnd": "2026-12-31",
+      "status": "Active",
+      "createdAt": "2025-09-01T09:05:00.000Z",
+      "updatedAt": "2025-09-01T09:05:00.000Z"
+    },
+    {
+      "id": "a3",
+      "tag": "AST-0003",
+      "type": "Printer",
+      "model": "HP LaserJet M404",
+      "serial": "HP-332910",
+      "locationId": "loc3",
+      "custodian": "Exam Office",
+      "warrantyEnd": "2026-06-30",
+      "status": "Faulty",
+      "createdAt": "2025-09-02T10:00:00.000Z",
+      "updatedAt": "2026-11-20T08:00:00.000Z"
+    },
+    {
+      "id": "a4",
+      "tag": "AST-0004",
+      "type": "Desktop",
+      "model": "HP ProDesk 600",
+      "serial": "HP-118274",
+      "locationId": "loc2",
+      "custodian": "Computer Lab 2",
+      "warrantyEnd": "2028-01-15",
+      "status": "Active",
+      "createdAt": "2025-09-02T10:10:00.000Z",
+      "updatedAt": "2025-09-02T10:10:00.000Z"
+    },
+    {
+      "id": "a5",
+      "tag": "AST-0005",
+      "type": "Router",
+      "model": "Cisco RV340",
+      "serial": "CS-554192",
+      "locationId": "loc4",
+      "custodian": "IT Services",
+      "warrantyEnd": "2027-08-01",
+      "status": "Maintenance",
+      "createdAt": "2025-09-03T11:00:00.000Z",
+      "updatedAt": "2026-12-10T12:00:00.000Z"
+    },
+    {
+      "id": "a6",
+      "tag": "AST-0006",
+      "type": "Projector",
+      "model": "Epson EB-X49",
+      "serial": "EP-883177",
+      "locationId": "loc3",
+      "custodian": "Exam Office",
+      "warrantyEnd": "2027-03-31",
+      "status": "Active",
+      "createdAt": "2025-09-03T11:30:00.000Z",
+      "updatedAt": "2025-09-03T11:30:00.000Z"
+    }
   ],
   "tickets": [
-    { "id": "t1", "reference": "DT-0001", "requesterId": "u1", "assetId": "a1", "categoryId": "cat3", "locationId": "loc1", "priority": "High", "status": "Closed", "assigneeId": "u2", "description": "Projector shows lamp error and switches off.", "createdAt": "2026-10-02T08:10:00.000Z", "deviceTime": "2026-10-02T08:10:00.000Z", "receivedAt": "2026-10-02T08:10:02.000Z" },
-    { "id": "t2", "reference": "DT-0002", "requesterId": "u1", "assetId": "a1", "categoryId": "cat3", "locationId": "loc1", "priority": "High", "status": "Resolved", "assigneeId": "u2", "description": "Lamp error again before lecture.", "createdAt": "2026-11-18T07:50:00.000Z", "deviceTime": "2026-11-18T07:50:00.000Z", "receivedAt": "2026-11-18T07:50:01.000Z" },
-    { "id": "t3", "reference": "DT-0003", "requesterId": "u1", "assetId": "a3", "categoryId": "cat2", "locationId": "loc3", "priority": "Medium", "status": "In Progress", "assigneeId": "u2", "description": "Paper jam every few pages.", "createdAt": "2026-11-20T08:00:00.000Z", "deviceTime": "2026-11-20T08:00:00.000Z", "receivedAt": "2026-11-20T08:00:03.000Z" }
+    {
+      "id": "t1",
+      "reference": "DT-0001",
+      "requesterId": "u1",
+      "assetId": "a1",
+      "categoryId": "cat3",
+      "locationId": "loc1",
+      "priority": "High",
+      "status": "Closed",
+      "assigneeId": "u2",
+      "description": "Projector shows lamp error and switches off.",
+      "createdAt": "2026-10-02T08:10:00.000Z",
+      "deviceTime": "2026-10-02T08:10:00.000Z",
+      "receivedAt": "2026-10-02T08:10:02.000Z"
+    },
+    {
+      "id": "t2",
+      "reference": "DT-0002",
+      "requesterId": "u1",
+      "assetId": "a1",
+      "categoryId": "cat3",
+      "locationId": "loc1",
+      "priority": "High",
+      "status": "Resolved",
+      "assigneeId": "u2",
+      "description": "Lamp error again before lecture.",
+      "createdAt": "2026-11-18T07:50:00.000Z",
+      "deviceTime": "2026-11-18T07:50:00.000Z",
+      "receivedAt": "2026-11-18T07:50:01.000Z"
+    },
+    {
+      "id": "t3",
+      "reference": "DT-0003",
+      "requesterId": "u5",
+      "assetId": "a3",
+      "categoryId": "cat2",
+      "locationId": "loc3",
+      "priority": "Medium",
+      "status": "In Progress",
+      "assigneeId": "u2",
+      "description": "Paper jam every few pages.",
+      "createdAt": "2026-11-20T08:00:00.000Z",
+      "deviceTime": "2026-11-20T08:00:00.000Z",
+      "receivedAt": "2026-11-20T08:00:03.000Z"
+    }
   ],
   "ticketUpdates": [
-    { "id": "tu1", "ticketId": "t1", "authorId": "u1", "type": "created", "note": "Ticket created", "oldStatus": null, "newStatus": "New", "deviceTime": "2026-10-02T08:10:00.000Z", "receivedAt": "2026-10-02T08:10:02.000Z" },
-    { "id": "tu2", "ticketId": "t1", "authorId": "u2", "type": "comment", "note": "Replaced lamp.", "oldStatus": null, "newStatus": null, "deviceTime": "2026-10-02T11:00:00.000Z", "receivedAt": "2026-10-02T11:00:01.000Z" },
-    { "id": "tu3", "ticketId": "t1", "authorId": "u2", "type": "status", "note": "", "oldStatus": "Resolved", "newStatus": "Closed", "deviceTime": "2026-10-03T09:00:00.000Z", "receivedAt": "2026-10-03T09:00:01.000Z" },
-    { "id": "tu4", "ticketId": "t2", "authorId": "u1", "type": "created", "note": "Ticket created", "oldStatus": null, "newStatus": "New", "deviceTime": "2026-11-18T07:50:00.000Z", "receivedAt": "2026-11-18T07:50:01.000Z" },
-    { "id": "tu5", "ticketId": "t3", "authorId": "u1", "type": "created", "note": "Ticket created", "oldStatus": null, "newStatus": "New", "deviceTime": "2026-11-20T08:00:00.000Z", "receivedAt": "2026-11-20T08:00:03.000Z" }
+    {
+      "id": "tu1",
+      "ticketId": "t1",
+      "authorId": "u1",
+      "type": "created",
+      "note": "Ticket created",
+      "oldStatus": null,
+      "newStatus": "New",
+      "deviceTime": "2026-10-02T08:10:00.000Z",
+      "receivedAt": "2026-10-02T08:10:02.000Z"
+    },
+    {
+      "id": "tu2",
+      "ticketId": "t1",
+      "authorId": "u2",
+      "type": "comment",
+      "note": "Replaced lamp.",
+      "oldStatus": null,
+      "newStatus": null,
+      "deviceTime": "2026-10-02T11:00:00.000Z",
+      "receivedAt": "2026-10-02T11:00:01.000Z"
+    },
+    {
+      "id": "tu3",
+      "ticketId": "t1",
+      "authorId": "u2",
+      "type": "status",
+      "note": "",
+      "oldStatus": "Resolved",
+      "newStatus": "Closed",
+      "deviceTime": "2026-10-03T09:00:00.000Z",
+      "receivedAt": "2026-10-03T09:00:01.000Z"
+    },
+    {
+      "id": "tu4",
+      "ticketId": "t2",
+      "authorId": "u1",
+      "type": "created",
+      "note": "Ticket created",
+      "oldStatus": null,
+      "newStatus": "New",
+      "deviceTime": "2026-11-18T07:50:00.000Z",
+      "receivedAt": "2026-11-18T07:50:01.000Z"
+    },
+    {
+      "id": "tu5",
+      "ticketId": "t3",
+      "authorId": "u5",
+      "type": "created",
+      "note": "Ticket created",
+      "oldStatus": null,
+      "newStatus": "New",
+      "deviceTime": "2026-11-20T08:00:00.000Z",
+      "receivedAt": "2026-11-20T08:00:03.000Z"
+    }
   ]
 }

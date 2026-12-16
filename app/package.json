@@ -8,7 +8,8 @@
     "api": "node server/server.js",
     "api:reset": "node server/server.js --reset",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "demo": "vite build && vite preview"
   },
   "dependencies": {
     "dexie": "^4.4.7",

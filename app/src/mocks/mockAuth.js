@@ -8,6 +8,7 @@ export const MOCK_USERS = [
   { id: 'u2', name: 'Kofi Boateng', role: 'technician' },
   { id: 'u3', name: 'Efua Owusu', role: 'manager' },
   { id: 'u4', name: 'Yaw Asante', role: 'assetOfficer' },
+  { id: 'u5', name: 'Kwame Darko', role: 'requester' },
 ]
 
 const KEY = 'desktrace.mockUserId'
@@ -15,7 +16,7 @@ const listeners = new Set()
 
 export function getCurrentUser() {
   const id = localStorage.getItem(KEY) || 'u4'
-  return MOCK_USERS.find((u) => u.id === id) || MOCK_USERS[3]
+  return MOCK_USERS.find((u) => u.id === id) || MOCK_USERS.find((u) => u.id === 'u4')
 }
 
 export function setCurrentUser(id) {
@@ -23,13 +24,14 @@ export function setCurrentUser(id) {
   listeners.forEach((fn) => fn())
 }
 
-function subscribe(fn) {
+// Call `fn` whenever the signed-in user changes. Returns an "unsubscribe".
+export function onUserChange(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
 
 export function useCurrentUser() {
-  return useSyncExternalStore(subscribe, getCurrentUser)
+  return useSyncExternalStore(onUserChange, getCurrentUser)
 }
 
 // The asset officer maintains the register; the spec says this can also be
