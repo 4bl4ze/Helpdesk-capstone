@@ -75,7 +75,7 @@ export function AssetList() {
           <tbody>
             {shown.map((a) => (
               <tr key={a.id}>
-                <td className="ds-nowrap"><b>{a.tag}</b></td>
+                <td className="ds-nowrap"><Link to={`/assets/${a.tag}`}><b>{a.tag}</b></Link></td>
                 <td>{a.type} · {a.model}</td>
                 <td className="ds-tabular ds-nowrap">{a.serial}</td>
                 <td>{placeOf[a.locationId]?.name ?? 'Unknown'}</td>
@@ -104,7 +104,7 @@ export function AssetList() {
   )
 }
 
-function Warranty({ end }) {
+export function Warranty({ end }) {
   const state = warrantyState(end)
   if (state === 'none') return <span className="ds-muted">Not recorded</span>
   const date = new Date(end).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
