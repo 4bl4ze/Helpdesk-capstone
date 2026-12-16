@@ -5,11 +5,20 @@ import { canMove } from '../mocks/lifecycle.js'
 
 export const PRIORITIES = ['Critical', 'High', 'Medium', 'Low']
 
+export const MAX_PHOTOS = 3
+const MAX_PHOTO_LENGTH = 1_500_000 // characters, about 1 MB
+
+// A photo is JPEG text made by photo.js. Nothing else is let in, because other
+// people's browsers will show it.
+export const photoOk = (p) =>
+  typeof p === 'string' && p.length <= MAX_PHOTO_LENGTH && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p)
+
 // Fields a person can fill in. The server adds the reference number.
 const TICKET_FIELDS = ['assetId', 'categoryId', 'locationId', 'priority', 'description']
 
 export function cleanTicket(values) {
-  return Object.fromEntries(TICKET_FIELDS.map((f) => [f, String(values[f] ?? '').trim()]))
+  const ticket = Object.fromEntries(TICKET_FIELDS.map((f) => [f, String(values[f] ?? '').trim()]))
+  return { ...ticket, photos: Array.isArray(values.photos) ? values.photos : [] }
 }
 
 // Returns { field: message } for each problem. Empty object = all good.
@@ -20,6 +29,8 @@ export function checkTicket(ticket) {
   if (!ticket.locationId) errors.locationId = 'Choose a location.'
   if (!PRIORITIES.includes(ticket.priority)) errors.priority = 'Choose how urgent it is.'
   if (!ticket.description) errors.description = 'Describe what is wrong.'
+  if (ticket.photos.length > MAX_PHOTOS) errors.photos = `Send at most ${MAX_PHOTOS} photos.`
+  else if (!ticket.photos.every(photoOk)) errors.photos = 'One of the photos could not be read.'
   return errors
 }
 

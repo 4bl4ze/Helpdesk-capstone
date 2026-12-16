@@ -19,6 +19,7 @@ export default function App() {
             {/* Assets, QR & offline */}
             <NavLink to="/assets" style={{ color: '#fff' }}>Assets</NavLink>
             <NavLink to="/scan" style={{ color: '#fff' }}>Scan</NavLink>
+            <NavLink to="/report" style={{ color: '#fff' }}>Report a fault</NavLink>
             <NavLink to="/labels" style={{ color: '#fff' }}>QR labels</NavLink>
           </div>
         </nav>

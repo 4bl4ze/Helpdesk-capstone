@@ -104,6 +104,9 @@ export function offlineRules(router) {
     next()
   }
 
+  // Photos are kept apart from tickets, so the regular refresh stays small.
+  if (!db.has('ticketPhotos').value()) db.set('ticketPhotos', []).write()
+
   // The website makes the id. If that id is already here, this is the same
   // change sent twice: answer with the saved row and save nothing.
   function answeredBefore(req, res, table, owner) {
@@ -129,8 +132,8 @@ export function offlineRules(router) {
 
   rules.post('/tickets', signedIn, (req, res) => {
     if (answeredBefore(req, res, 'tickets', 'requesterId')) return
-    const values = cleanTicket(req.body)
-    const fieldErrors = checkTicket(values)
+    const { photos, ...values } = cleanTicket(req.body)
+    const fieldErrors = checkTicket({ ...values, photos })
     const missing = (table, id) => id && !db.get(table).find({ id }).value()
     if (missing('categories', values.categoryId)) fieldErrors.categoryId = 'This category does not exist.'
     if (missing('locations', values.locationId)) fieldErrors.locationId = 'This location does not exist.'
@@ -146,12 +149,16 @@ export function offlineRules(router) {
       reference: `DT-${String(Math.max(0, ...numbers) + 1).padStart(4, '0')}`,
       requesterId: req.user.id,
       ...values,
+      photoCount: photos.length,
       status: 'New',
       assigneeId: null, // the assignment rules fill this in
       createdAt: when.deviceTime,
       ...when,
     }
     db.get('tickets').push(ticket).value()
+    for (const data of photos) {
+      db.get('ticketPhotos').push({ id: randomUUID(), ticketId: ticket.id, data }).value()
+    }
     db.get('ticketUpdates').push({
       id: randomUUID(), ticketId: ticket.id, authorId: req.user.id, type: 'created',
       note: 'Ticket created', oldStatus: null, newStatus: 'New', ...when,
@@ -202,6 +209,14 @@ export function offlineRules(router) {
   }
   rules.patch('/tickets/:id', checkMove)
   rules.put('/tickets/:id', checkMove)
+
+  // Read-only: photos only arrive together with their ticket.
+  rules.get('/ticketPhotos', (req, res) => {
+    res.json(db.get('ticketPhotos').value().filter((p) => p.ticketId === req.query.ticketId))
+  })
+  rules.all(['/ticketPhotos', '/ticketPhotos/:id'], (req, res) => {
+    res.status(405).json({ message: 'Photos cannot be changed.' })
+  })
 
   // Ticket history is the audit trail: add to it, never change it.
   for (const method of ['put', 'patch', 'delete']) {

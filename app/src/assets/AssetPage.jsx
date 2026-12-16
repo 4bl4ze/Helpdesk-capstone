@@ -1,5 +1,6 @@
 // One device (FR-AST-02): what opens when someone scans its QR label.
 // Reads the local copy, so it also works offline.
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../offline/db.js'
@@ -112,6 +113,7 @@ function Fault({ ticket }) {
       </div>
       <p>{ticket.description}</p>
       <p className="ds-timestamp">Reported {day(ticket.createdAt)}</p>
+      {ticket.photoCount > 0 && !ticket._pending && <Photos ticket={ticket} />}
       {steps.length > 0 && (
         <ol className="ds-timeline">
           {steps.map((u) => (
@@ -127,5 +129,38 @@ function Fault({ ticket }) {
         </ol>
       )}
     </article>
+  )
+}
+
+// Photos are large, so they are only downloaded when someone asks for them.
+function Photos({ ticket }) {
+  const [photos, setPhotos] = useState(null)
+  const [failed, setFailed] = useState(false)
+
+  async function load() {
+    setFailed(false)
+    try {
+      const res = await fetch(`/api/ticketPhotos?ticketId=${encodeURIComponent(ticket.id)}`)
+      if (!res.ok) throw new Error()
+      setPhotos(await res.json())
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  if (photos) {
+    return (
+      <div className="ds-row">
+        {photos.map((p, i) => <img className="ds-photo" key={p.id} src={p.data} alt={`Photo ${i + 1} of ${ticket.reference}`} />)}
+      </div>
+    )
+  }
+  return (
+    <>
+      <button className="ds-btn ds-btn--ghost ds-btn--sm" onClick={load}>
+        Show {ticket.photoCount} {ticket.photoCount === 1 ? 'photo' : 'photos'}
+      </button>
+      {failed && <p className="ds-muted">Connect to see the photos.</p>}
+    </>
   )
 }

@@ -9,6 +9,7 @@
 import { db } from './db.js'
 
 const TIMEOUT_MS = 15_000
+const PHOTO_TIMEOUT_MS = 90_000 // photos take a while on slow campus Wi-Fi
 
 // crypto.randomUUID only exists on https, so phones testing over Wi-Fi lack it.
 export function newId() {
@@ -39,7 +40,7 @@ async function post(op) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-User-Id': op.userId },
       body: JSON.stringify(op.body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(op.body.photos?.length ? PHOTO_TIMEOUT_MS : TIMEOUT_MS),
     })
     const answer = await res.json()
     if (res.ok) return answer.id === op.opId ? { saved: answer } : null

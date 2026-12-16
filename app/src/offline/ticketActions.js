@@ -2,7 +2,8 @@
 // the change shows at once as Pending and is sent when the server is reachable.
 //
 //   import { createTicket, addComment, changeStatus } from '../offline/ticketActions.js'
-//   await createTicket(user, { assetId, categoryId, locationId, priority, description })
+//   await createTicket(user, { assetId, categoryId, locationId, priority, description, photos })
+//   (photos: up to 3 from shrinkPhoto in photo.js, or leave it out)
 //
 // Each throws an Error with a message for the person if the input is not valid.
 // createTicket's error also has fieldErrors: { field: message }.
@@ -13,16 +14,16 @@ import { checkTicket, cleanTicket, moveProblem } from './ticketRules.js'
 
 // Returns the new ticket's id. It has no reference number until it is sent.
 export async function createTicket(user, values) {
-  const ticket = cleanTicket(values)
-  const fieldErrors = checkTicket(ticket)
+  const { photos, ...ticket } = cleanTicket(values)
+  const fieldErrors = checkTicket({ ...ticket, photos })
   if (Object.keys(fieldErrors).length) {
     throw Object.assign(new Error('Please fix the marked fields.'), { fieldErrors })
   }
   const id = newId()
   const deviceTime = new Date().toISOString()
   await saveAndQueue(user, 'tickets',
-    { ...ticket, id, reference: null, requesterId: user.id, assigneeId: null, status: 'New', createdAt: deviceTime, deviceTime },
-    { ...ticket, id, deviceTime })
+    { ...ticket, id, photoCount: photos.length, reference: null, requesterId: user.id, assigneeId: null, status: 'New', createdAt: deviceTime, deviceTime },
+    { ...ticket, photos, id, deviceTime })
   syncNow()
   return id
 }
